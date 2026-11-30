@@ -15,6 +15,6 @@ NSString *OrcaCLI(NSURL *app);
 /// Runs the CLI once. Returns nil on success, otherwise the first line of its output.
 NSString *RunOrca(NSString *cli, NSArray<NSString *> *args);
 
-/// Adds the folder as a project (retrying while Orca starts), then starts one chat in it.
+/// Adds the folder as a project (retrying while Orca starts), shows it again if hidden, then starts one chat in it.
 /// Returns nil on success, otherwise the error.
 NSString *OpenFolder(NSString *cli, NSString *folder, int attempts, NSTimeInterval delay);

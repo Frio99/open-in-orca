@@ -15,7 +15,7 @@
 - **点一下工具栏按钮**：打开访达当前所在的文件夹
 - **把文件夹拖到按钮上**：打开拖入的文件夹，可以一次拖多个
 
-没加过的文件夹会自动添加成 Orca 项目，加过的直接复用，不会重复添加。然后在这个项目里开一个新的 Claude Code 对话并切过去。Orca 没启动时会先启动它。
+没加过的文件夹会自动添加成 Orca 项目，加过的直接复用，不会重复添加。之前在侧栏隐藏过的项目会重新显示。然后在这个项目里开一个新的 Claude Code 对话并切过去。Orca 没启动时会先启动它。
 
 ## 环境要求
 
@@ -95,7 +95,7 @@ xattr -dr com.apple.quarantine "/Applications/Open in Orca.app"
 
 ## 工作原理
 
-一个很小的原生 App：读取访达当前路径，找到本机的 Orca，再调用它自带的 `orca` 命令。先用 `orca repo add` 添加项目，再用 `orca agent launch` 开对话。源码在 [`src/`](src)。
+一个很小的原生 App：读取访达当前路径，找到本机的 Orca，再调用它自带的 `orca` 命令。先用 `orca repo add` 添加项目，用 `orca repo unhide` 让隐藏的项目重新显示，再用 `orca agent launch` 开对话。源码在 [`src/`](src)。
 
 ## 从源码构建
 

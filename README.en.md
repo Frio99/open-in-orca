@@ -15,7 +15,7 @@ This is an unofficial tool. It is not affiliated with the Orca team.
 - **Click the toolbar button**: opens the folder of the front Finder window
 - **Drop folders on the button**: opens the dropped folders, several at once if you like
 
-A folder that is not yet an Orca project is added as one. A folder that already is gets reused, never added twice. Then a new Claude Code chat starts in that project and Orca switches to it. If Orca is not running, it is started first.
+A folder that is not yet an Orca project is added as one. A folder that already is gets reused, never added twice. A project you hid from the sidebar shows again. Then a new Claude Code chat starts in that project and Orca switches to it. If Orca is not running, it is started first.
 
 ## Requirements
 
@@ -95,7 +95,7 @@ Update Orca to the latest version, make sure it starts normally, and that Claude
 
 ## How it works
 
-A tiny native app: it reads the current Finder path, finds Orca on this Mac, and calls Orca's bundled `orca` command. `orca repo add` adds the project, then `orca agent launch` starts the chat. Source is in [`src/`](src).
+A tiny native app: it reads the current Finder path, finds Orca on this Mac, and calls Orca's bundled `orca` command. `orca repo add` adds the project, `orca repo unhide` shows it again if it was hidden, then `orca agent launch` starts the chat. Source is in [`src/`](src).
 
 ## Build from source
 

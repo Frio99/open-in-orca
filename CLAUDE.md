@@ -14,7 +14,8 @@
 
 - 不放本机路径、个人项目名、邮箱、密钥。
 - 不写死 Orca.app 路径：按 bundle id `com.stablyai.orca` 找，命令用该 App 自带的 `Contents/Resources/bin/orca`。
-- 只调用 `orca repo add` 和 `orca agent launch`，不碰 Orca 的数据文件，不修改用户设置和权限。
+- 只调用 `orca repo add`、`orca repo unhide` 和 `orca agent launch`，不碰 Orca 的数据文件，不修改用户设置和权限。
+- 顺序：`repo add` 成功后 `repo unhide`（`repo add` 不会取消隐藏，打开一个已隐藏的项目要让它重新出现在侧栏，跟 T3 Code 打开已归档项目会恢复一致；`unhide` 对未隐藏的项目也返回成功，失败不拦后续），最后 `agent launch`。
 - `repo add` 可以重试（同一路径重复添加返回同一项目），用来等 Orca 启动；`agent launch` 只发一次，绝不重试，否则会开出两个对话。
 - 文件夹里有 `.git` 用 `--kind git`，否则 `--kind folder`。默认开 `claude`。
 - 必须是 arm64 + x86_64，最低 macOS 13。不用 `osacompile`：它会把最低系统版本设成编译机的版本。

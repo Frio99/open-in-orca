@@ -74,6 +74,10 @@ NSString *OpenFolder(NSString *cli, NSString *folder, int attempts, NSTimeInterv
   }
   if (last) return last;
 
+  // Adding does not unhide. Show a hidden project again, like reopening an archived one;
+  // a visible project also succeeds, and a failure here should not block opening the chat.
+  RunOrca(cli, @[ @"repo", @"unhide", @"--repo", [@"path:" stringByAppendingString:folder], @"--json" ]);
+
   // Never retried: a second launch would open a second chat.
   return RunOrca(cli, @[ @"agent", @"launch", @"--agent", OrcaAgent, @"--worktree",
                          [@"path:" stringByAppendingString:folder], @"--focus", @"--json" ]);

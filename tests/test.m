@@ -43,6 +43,7 @@ int main(int argc, char **argv) {
        "  late:repo) [ $(grep -c '|repo|' '%@') -ge 4 ] || { echo 'Orca is not running' >&2; exit 1; } ;;\n"
        "  down:repo) echo 'Orca is not running' >&2; echo 'stack' >&2; exit 1 ;;\n"
        "  badlaunch:agent) echo 'No such workspace' >&2; exit 1 ;;\n"
+       "  badunhide:repo) [ \"$2\" = unhide ] && { echo 'unknown command' >&2; exit 1; } ;;\n"
        "esac\n"
        "exit 0\n", log, mode, log]);
 
@@ -56,10 +57,12 @@ int main(int argc, char **argv) {
 
     check(!OpenFolder(cliPath, f, 1, 0), "opens a plain folder");
     NSArray *l = lines(log);
-    check(l.count == 2, "two calls: add, then launch");
-    check(l.count == 2 && [l[0] isEqualToString:[NSString stringWithFormat:@"handoff=none|repo|add|--path|%@|--kind|folder|--json", f]],
+    check(l.count == 3, "three calls: add, unhide, launch");
+    check(l.count == 3 && [l[0] isEqualToString:[NSString stringWithFormat:@"handoff=none|repo|add|--path|%@|--kind|folder|--json", f]],
           "adds as a folder project, special characters untouched");
-    check(l.count == 2 && [l[1] isEqualToString:[NSString stringWithFormat:@"handoff=none|agent|launch|--agent|claude|--worktree|path:%@|--focus|--json", f]],
+    check(l.count == 3 && [l[1] isEqualToString:[NSString stringWithFormat:@"handoff=none|repo|unhide|--repo|path:%@|--json", f]],
+          "shows the project again if it was hidden");
+    check(l.count == 3 && [l[2] isEqualToString:[NSString stringWithFormat:@"handoff=none|agent|launch|--agent|claude|--worktree|path:%@|--focus|--json", f]],
           "starts one claude chat in it and focuses it");
     check(![fm fileExistsAtPath:[t stringByAppendingPathComponent:@"nope"]], "no shell expansion of the folder name");
 
@@ -72,7 +75,8 @@ int main(int argc, char **argv) {
     put(mode, @"late");
     check(!OpenFolder(cliPath, f, 6, 0.01), "retries adding while Orca starts");
     l = lines(log);
-    check(l.count == 5 && [l.lastObject containsString:@"|agent|launch|"], "launches exactly once after it is up");
+    check(l.count == 6 && [l.lastObject containsString:@"|agent|launch|"] && [get(log) componentsSeparatedByString:@"|agent|"].count == 2,
+          "launches exactly once after it is up");
 
     [fm removeItemAtPath:log error:nil];
     put(mode, @"down");
@@ -84,7 +88,12 @@ int main(int argc, char **argv) {
     put(mode, @"badlaunch");
     err = OpenFolder(cliPath, f, 5, 0.01);
     check([err isEqualToString:@"No such workspace"], "launch errors are reported");
-    check([lines(log) count] == 2, "a failed launch is not retried");
+    check([lines(log) count] == 3, "a failed launch is not retried");
+
+    [fm removeItemAtPath:log error:nil];
+    put(mode, @"badunhide");
+    check(!OpenFolder(cliPath, f, 1, 0) && [lines(log).lastObject containsString:@"|agent|launch|"],
+          "an older Orca without unhide still opens the chat");
 
     NSString *file = [t stringByAppendingPathComponent:@"file.txt"];
     put(file, @"x");
